@@ -20,8 +20,8 @@ Contents.
   (`calderon_split_neg_iff`), so it fails for `a = 1`, `b = i` (`calderon_split_neg_false`).
 * The pointwise reduction: if `Re (1 - f θ) ≥ c θ²`, then for every `α ≥ 0`,
   `‖R(θ)‖^{2+α} ≤ c^{-(1+α)} |θ|^{-α} Re (1/(1 - f θ))` (`norm_rpow_le_weighted_re_inv`).
-  For a renewal function this lower bound holds near `0` (`re_one_sub_renewal_ge`) and, if
-  `F` is aperiodic, on all of `[-π, π]` (`exists_re_one_sub_renewal_ge`), giving
+  For a renewal function this lower bound holds near `0` (`re_one_sub_boundary_ge`) and, if
+  `F` is aperiodic, on all of `[-π, π]` (`exists_re_one_sub_boundary_ge`), giving
   `exists_norm_rpow_le_weighted_re_inv`.
 * The reduction does not close `(2, 3)`: for the closed form `1 - f = (1 - e^{iθ})^γ`
   (the boundary value of `F(z) = 1 - (1 - z)^γ`, `γ ∈ (0, 1)`, whose Taylor coefficients are

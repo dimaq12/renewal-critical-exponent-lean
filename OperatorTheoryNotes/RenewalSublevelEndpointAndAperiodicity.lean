@@ -33,6 +33,10 @@ closed disc gives `‖H(ρ e^{iθ})‖ > 2/ε' - 1` for `ρ` close to `1`, and F
 
 Aperiodicity (`aperiodic_iff_no_common_period`): for `aₖ ≥ 0`, `∑ aₖ = 1`, `F(z) = 1` with
 `‖z‖ ≤ 1` forces `z = 1` if and only if no `d ≥ 2` divides every `k ≥ 1` with `aₖ ≠ 0`.
+
+Not formalized (proved on paper in the accompanying article): for each fixed `F`,
+`ε⁻¹ |E_ε| → 2 ℓ / μ` as `ε ↓ 0`, where `ℓ = gcd {k : aₖ > 0}` and `μ = ∑ k aₖ ∈ [1, ∞]`;
+and the lower bound `lim sup_{ε ↓ 0} sup_F ε⁻¹ |E_ε| > 2.52` for the uniform constant.
 -/
 
 open MeasureTheory Set Filter Topology Metric

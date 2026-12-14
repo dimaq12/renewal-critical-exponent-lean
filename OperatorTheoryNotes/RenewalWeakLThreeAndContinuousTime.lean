@@ -27,11 +27,17 @@ Let `F(z) = ∑ aₖ zᵏ` with `aₖ ≥ 0`, `∑ aₖ = 1`, aperiodic. `Renewa
   (Gomilko–Tomilov, Remark after Corollary on `L²`, ask whether `c_α(f)` can be chosen
   independent of `f`). Proof: Chebyshev for `Re ((1 - F)⁻¹)^α ≥ cos(απ/2) |1 - F|^{-α}`.
 
-The endpoint `α = 1` of the last bound, with the explicit constant `8 arctan (ε / (2 - ε)) ≤ 8 ε`,
-is proved in `RenewalSublevelEndpointAndAperiodicity`. Not formalized: the
-global `L^p(ℝ)` question for `iθ / Φ(iθ)` with general (non-discrete) Lévy measures; and whether
-`t / Φ(-i t) ∉ L³` can occur with a drift `d > 0`: the counterexample here uses `d = 0`; the case `d > 0` is proved
-on paper in the accompanying article and is not formalised.
+The endpoint `α = 1` of the last bound, with the explicit constant `8 arctan (ε / (2 - ε)) ≤ 8 ε`
+(for `0 < ε < 2`; the linear bound `8 ε` holds for every `ε > 0`), is proved in
+`RenewalSublevelEndpointAndAperiodicity`.
+
+Not formalized: the local weak `L³` bound for `t / φ(-i t)` with
+`φ(z) = d z + ∫ (1 - e^{-z u}) ν(du)`, `d ≥ 0`, for an arbitrary Lévy measure `ν ≠ 0`
+(`∫ min(1, u) ν(du) < ∞`, possibly of infinite mass or not purely atomic); the accompanying
+article proves it on paper by the same argument, and only the case of a finite, purely atomic
+`ν` is formalised here. Also not formalized: the global `L^p(ℝ)` question for `iθ / Φ(iθ)`; and
+the counterexample `t / Φ(-i t) ∉ L³` with a drift `d > 0`: the counterexample here uses `d = 0`,
+and the case `d > 0` is proved on paper in the accompanying article.
 -/
 
 open MeasureTheory Set Filter Topology Metric
