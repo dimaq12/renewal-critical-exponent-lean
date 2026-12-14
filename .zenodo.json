@@ -1,0 +1,36 @@
+{
+  "title": "Renewal reciprocals, the critical exponent three, and sublevel sets for the Erdős-de Bruijn-Kingman problem (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "renewal sequences",
+    "Erdős-de Bruijn-Kingman problem",
+    "weak L^p",
+    "harmonic measure",
+    "Herglotz functions",
+    "exponential series",
+    "harmonic analysis",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation. For an aperiodic power series F(z) with nonnegative coefficients summing to 1, the function (1-z)/(1-F(z)) belongs to L^p of the circle for every p < 3 and to weak L^3, and there is an aperiodic F for which it is not in L^3; this settles the range (2,3] left open by Gomilko and Tomilov. The near-resonance sets {|1-F| <= eps} have measure at most 8 arctan(eps/(2-eps)) for every such F; local analogues hold for exponential series with a drift. The main results are formalised in Lean (5 modules); the consequence for the renewal sequence, the counterexample with a positive drift and a few auxiliary steps are proved on paper, as the paper states. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dimaq12/renewal-critical-exponent-lean",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24958342",
+      "relation": "isPartOf",
+      "scheme": "doi"
+    }
+  ]
+}

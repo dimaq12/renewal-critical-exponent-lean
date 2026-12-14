@@ -1,0 +1,788 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\UrlBreaks}{\do\.\do\_\do\-\do\/}
+\Urlmuskip=0mu plus 1mu
+\emergencystretch=2em
+\raggedbottom
+\newcommand{\lean}[1]{\path{#1}}
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{problem}[thm]{Problem}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\N{\mathbb{N}}
+\def\Z{\mathbb{Z}}
+\def\D{\mathbb{D}}
+\def\T{\mathbb{T}}
+\def\ep{\varepsilon}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\Arg}{\operatorname{Arg}}
+\newcommand{\meas}{\operatorname{meas}}
+\newcommand{\Ap}{\mathcal{A}^+}
+\newcommand{\tR}{\widetilde{R}_f}
+
+\title[Renewal reciprocals and the critical exponent three]{Renewal reciprocals, the critical exponent three, and sublevel sets for the Erd\H{o}s--de Bruijn--Kingman problem}
+
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\urladdr{https://github.com/dimaq12/operator-theory-lean}
+
+\subjclass[2020]{Primary: 42A32, 60K05; Secondary: 30H10, 31A05, 42A16}
+\keywords{Renewal sequences, Erd\H{o}s--de Bruijn--Kingman problem, weak $L^p$, harmonic measure, Herglotz functions}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $F(z)=\sum_{k\ge1}a_kz^k$ with $a_k\ge0$ and $\sum_{k}a_k=1$ be aperiodic. Gomilko and Tomilov
+proved that $(1-z)(1-F(z))^{-1}\in L^2(\T)$, showed that this function need not belong to
+$L^p(\T)$ for $p>3$, and left the range $p\in(2,3]$ open. We show that
+$(1-z)(1-F(z))^{-1}$ belongs to $L^p(\T)$ for every $p<3$ and to weak $L^3(\T)$, and we construct an
+aperiodic lacunary $F$ for which it is not in $L^3(\T)$; for this $F$ the differences of the
+associated renewal sequence are not in $\ell^{3/2}$. We also prove that the near-resonance sets
+$E_\ep=\{\theta:|1-F(e^{i\theta})|\le\ep\}$ satisfy $\meas(E_\ep)\le 8\arctan(\ep/(2-\ep))\le8\ep$ for
+every $F$ of the above form, aperiodic or not. This concerns a question of Gomilko and Tomilov about
+$f$-independent bounds $\meas(E_\ep)\le c_\alpha\ep^\alpha$, $\alpha\in(0,1)$; a uniform linear bound
+can also be derived from Kolmogorov's weak type $(1,1)$ inequality, and our contribution is the
+explicit form of the constant, obtained from a harmonic majorant of Kolmogorov type. Analogous local
+statements hold for exponential series with real frequencies and a drift, and the endpoint
+counterexample persists in the presence of a positive drift. All main results except the drift case $d>0$, and most of the auxiliary estimates,
+are formalised in the Lean~4 theorem prover; we indicate precisely which steps are proved only on
+paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+Let $\Ap$ be the set of power series
+\begin{equation}\label{Ap}
+F(z)=\sum_{k=1}^\infty a_kz^k,\qquad a_k\ge0,\qquad\sum_{k=1}^\infty a_k=1,
+\end{equation}
+considered on the closed unit disc $\overline{\D}$, and put $f(\theta):=F(e^{i\theta})$. Following
+\cite{GomilkoTomilov2021ErdosKingman}, we say that $F\in\Ap$ is \emph{aperiodic} if $F(z)=1$,
+$z\in\overline{\D}$, implies $z=1$. The renewal sequence $(b_k)_{k\ge0}$ associated to
+$(a_k)_{k\ge1}$ is defined by $b_0=1$, $b_n=\sum_{k=1}^na_kb_{n-k}$, $n\ge1$; equivalently
+$\sum_{k\ge0}b_kz^k=(1-F(z))^{-1}$ in $\D$. For background we refer to \cite{Kingman1972} and
+\cite{Kendall1967}.
+
+The theorem of Erd\H{o}s, Feller and Pollard \cite{ErdosFellerPollard1949} states that $b_k\to1/\mu$ for
+aperiodic $F$ with finite mean $\mu=\sum_kka_k$; a key point of the proof is the absolute convergence
+$\sum_k|b_k-b_{k+1}|<\infty$ of the Taylor series of $(1-z)(1-F(z))^{-1}$. De Bruijn and Erd\H{o}s
+\cite{deBruijnErdos1953} suggested that the finiteness of the mean might be superfluous for this
+property, and Kingman \cite{Kingman1972} posed the corresponding question for all aperiodic
+$F\in\Ap$ (see \cite[Section~1]{GomilkoTomilov2021ErdosKingman} for the precise history). Ibragimov
+\cite{Ibragimov1975} answered it in the negative by constructing an aperiodic $F$ for which
+$(1-z)/(1-F(z))$ is unbounded in $\D$. Related constructions for quasi-exponential series go back to
+Littlewood \cite{Littlewood1962}, Croft \cite{Croft1962} and Hawkes \cite{Hawkes1977}; see also
+\cite{Stone1965,Kingman1964}.
+
+Gomilko and Tomilov \cite{GomilkoTomilov2021ErdosKingman} gave much stronger counterexamples and
+began a systematic study of the integrability of the reciprocals. With
+\[
+R_f(\theta):=\frac{\theta}{1-f(\theta)},\qquad\theta\in[-\pi,\pi],
+\]
+one has $(1-z)(1-F)^{-1}\in L^p(\T)$ if and only if $R_f\in L^p[-\pi,\pi]$. They proved that
+$R_f\in L^2[-\pi,\pi]$ for every aperiodic $F\in\Ap$, so that
+$\sum_{k\ge0}(b_{k+1}-b_k)^2<\infty$, and that there is an aperiodic $F$ with
+$R_f\notin L^p[-\pi,\pi]$ for every $p\in(3,\infty]$ \cite[Corollary~5.13]{GomilkoTomilov2021ErdosKingman}.
+In the introduction of \cite{GomilkoTomilov2021ErdosKingman} they write: ``The problem what happens if
+$p\in(2,3]$ remains, unfortunately, open.'' (Theorem, corollary and remark numbers of
+\cite{GomilkoTomilov2021ErdosKingman} refer to the arXiv version 1701.04357v3.) The present paper
+settles this question. We stress that \cite{GomilkoTomilov2021ErdosKingman} is not to be confused
+with the paper \cite{GomilkoTomilov2018Ritt} of the same authors on discrete subordination of power
+bounded and Ritt operators, which deals with a different circle of problems.
+
+Throughout we work with the function
+\[
+\tR(\theta):=\frac{1-e^{i\theta}}{1-f(\theta)},\qquad\theta\in(-\pi,\pi],
+\]
+with the convention $\tR(\theta)=0$ if $f(\theta)=1$ (for aperiodic $F$ this happens only at
+$\theta=0$). Since $2|\theta|/\pi\le|1-e^{i\theta}|=2|\sin(\theta/2)|\le|\theta|$ on $[-\pi,\pi]$,
+$|\tR|$ and $|R_f|$ are comparable, and all integrability statements below hold equally for $R_f$.
+We write $\meas$ for Lebesgue measure on $\R$.
+
+\subsection{Main results}
+
+\begin{thm}\label{thm:main}
+Let $F\in\Ap$ be aperiodic.
+\begin{enumerate}
+\item[(i)] $\tR\in L^p(-\pi,\pi)$ for every $p\in(0,3)$.
+\item[(ii)] $\tR$ belongs to weak $L^3$: there is $C=C(F)$ with
+$\meas\{\theta\in(-\pi,\pi]:|\tR(\theta)|>s\}\le C s^{-3}$ for all $s>0$.
+\item[(iii)] There exists an aperiodic $F\in\Ap$ with lacunary Taylor series such that
+$\tR\notin L^3(-\pi,\pi)$.
+\end{enumerate}
+\end{thm}
+
+Thus the critical exponent is exactly $3$, and it is attained in the Lorentz scale. In terms of the
+renewal sequence, part (iii) and the Hausdorff--Young inequality give the following.
+
+\begin{cor}\label{cor:coeff}
+For the function $F$ of Theorem~\ref{thm:main}(iii) and its renewal sequence $(b_k)$,
+$\sum_{k\ge0}|b_{k+1}-b_k|^q=\infty$ for every $q\in(0,3/2]$, while
+$\sum_{k\ge0}|b_{k+1}-b_k|^2<\infty$ by \cite[Corollary~5.13]{GomilkoTomilov2021ErdosKingman}.
+\end{cor}
+
+Whether $\sum_k|b_{k+1}-b_k|^q<\infty$ for every aperiodic $F\in\Ap$ and every $q\in(3/2,2)$ remains
+open; the integrability results of Theorem~\ref{thm:main}(i) concern exponents $p>2$ and do not
+yield any $\ell^q$ information with $q<2$ through the Hausdorff--Young inequality.
+
+Our second result concerns the near-resonance sets
+\[
+E_\ep:=\{\theta\in(-\pi,\pi]:|1-f(\theta)|\le\ep\},\qquad\ep>0.
+\]
+In \cite[Remark~5.14]{GomilkoTomilov2021ErdosKingman} it is observed that
+$\meas(E_\ep)\le\meas(G_\ep)\le C\sqrt\ep$, where $G_\ep=\{\theta:\Re f(\theta)\ge1-\ep\}$ (the
+square root is sharp for $G_\ep$, as $F(z)=z$, with $\Re f(\theta)=\cos\theta$, shows), and that Littlewood's theorem
+implies, for aperiodic $f$ and every $\alpha\in(0,1)$, a bound $\meas(E_\ep)\le c_\alpha(f)\ep^\alpha$;
+the authors add: ``However, it is not clear whether the constant $c_\alpha(f)$ can be taken
+independent of $f$.'' The question there concerns $\alpha\in(0,1)$ only. For $\alpha\le1/2$ the
+bound $\meas(E_\ep)\le C\sqrt\ep$ quoted above is already uniform, and for every $\alpha\le1$ a uniform
+bound follows from Kolmogorov's weak type $(1,1)$ inequality \cite{Kolmogorov1925} applied to
+$G=(1-F)^{-1}$: since $\Re G\ge0$, $G(0)=1$, one has $\int_{-\pi}^{\pi}\Re G(e^{i\theta})\,d\theta\le2\pi$
+(by Fatou's lemma, as in Lemma~\ref{lem:pf} below), and $\{|1-f|\le\ep\}\subset\{\Re G\ge1/(\sqrt2\ep)\}\cup
+\{|\Im G|\ge1/(\sqrt2\ep)\}$, so that $\meas(E_\ep)\le C\ep$ with an absolute constant $C$. The point
+of the following theorem is an explicit, rather precise form of the constant, together with its
+formal verification.
+
+\begin{thm}\label{thm:sublevel}
+Let $F\in\Ap$ (aperiodicity is not assumed). Then
+\begin{equation}\label{eq:sublevel}
+\meas(E_\ep)\le 8\arctan\frac{\ep}{2-\ep},\qquad 0<\ep<2.
+\end{equation}
+Consequently $\meas(E_\ep)\le8\ep$ for every $\ep>0$, and $\meas(E_\ep)\le8\ep^\alpha$ for every
+$\alpha\in[0,1]$ and $\ep>0$. For $F(z)=z$ one has $\meas(E_\ep)\ge2\ep$, $\ep\in(0,2]$; hence no bound
+$\meas(E_\ep)\le C\ep^\alpha$ with $\alpha>1$ holds uniformly over the aperiodic elements of $\Ap$.
+\end{thm}
+
+Thus $c_\alpha=8$ works for all $\alpha\in(0,1]$ simultaneously, including the endpoint $\alpha=1$,
+which is not considered in \cite{GomilkoTomilov2021ErdosKingman}. Since
+$8\arctan(\ep/(2-\ep))=4\ep+O(\ep^2)$ and $\meas(E_\ep)=4\arcsin(\ep/2)$ for $F(z)=z$, the quantity
+\[
+\kappa:=\sup_{F\in\Ap}\ \limsup_{\ep\downarrow0}\ \ep^{-1}\meas(E_\ep)
+\]
+satisfies $2\le\kappa\le4$; we do not know its value (Problem~\ref{prob:kappa}).
+
+The proof of Theorem~\ref{thm:sublevel} (Section~\ref{sec:sublevel}) uses the Herglotz function
+$H=(1+F)/(1-F)$ and an explicit harmonic majorant of the indicator of $\{|w|\ge\lambda\}$ in the
+right half-plane, built from the harmonic measure of $\{iy:|y|>\lambda\}$. This is the mechanism of
+the classical proof of Kolmogorov's weak type $(1,1)$ inequality for conjugate functions
+\cite{Kolmogorov1925}; sharp constants in that inequality were found by Davis \cite{Davis1974} and,
+by complex-analytic means, by Baernstein \cite{Baernstein1978}. We make no claim of novelty for the
+harmonic-measure lemma itself (Lemma~\ref{lem:kolm}), which may well be known in this form; what it
+adds to the weak type $(1,1)$ argument is the explicit bound \eqref{eq:sublevel}.
+
+Finally, the positive parts of Theorem~\ref{thm:main} hold locally for exponential series with real
+frequencies and a drift (Theorem~\ref{thm:exp} in Section~\ref{sec:exp}), and the failure of $L^3$
+persists for every drift $d\ge0$ (Theorem~\ref{thm:drift}); thus the critical exponent $3$ is also
+sharp for standard $p$-functions whose L\'evy measure is finite and purely atomic.
+
+\subsection{Method}
+The proof of Theorem~\ref{thm:main}(i),(ii) combines two estimates on dyadic bands
+$\{h\le|\theta|\le2h\}$. The first is a local mass bound for the positive harmonic function
+$\Re(1-F)^{-1}$, obtained from the Poisson formula at the radius $1-h$ and Fatou's lemma, as in the
+proof of the $L^2$ result in \cite[Corollary~5.13]{GomilkoTomilov2021ErdosKingman}. The second is a
+resonance dichotomy: either $|1-f(\theta)|\gtrsim h$, or the high-frequency part of
+$\Im f(\theta)$ is large, and then an elementary inequality forces $\Re(1-f(\theta))$ to be large
+compared with the tail mass $T_h=\sum_{kh>\pi/4}a_k$. The tail mass cancels between the two
+estimates, and summation over dyadic bands converges exactly when $p<3$. The counterexample in (iii)
+is a lacunary series built in stages, in the spirit of the resonance constructions of
+\cite{Croft1962,Hawkes1977,GomilkoTomilov2021ErdosKingman}; at each stage an exact cancellation of
+first order terms produces many short intervals on which $|1-f(\theta)|\lesssim\theta^2$.
+
+\subsection{Formalisation}
+Theorems~\ref{thm:main} and~\ref{thm:sublevel}, Lemma~\ref{lem:aper} and the statements of
+Theorem~\ref{thm:exp} have been formalised in the Lean~4 theorem prover (version 4.36.0)
+\cite{deMouraUllrich2021} using Mathlib \cite{Mathlib2020}, without additional axioms. All Lean
+names are collected in Appendix~\ref{app:lean}; the sources are available at
+\url{https://github.com/dimaq12/operator-theory-lean}. The formal statements use the function $\tR$
+on $(-\pi,\pi]$ with Lebesgue measure and aperiodicity in the form ``$F(z)=1$, $|z|\le1$, implies
+$z=1$''; the positive parts of Theorem~\ref{thm:main} are formalised for $a_0\in[0,1)$, not only for
+$a_0=0$ (Remark~\ref{rem:a0}). The following are proved only on paper: Corollary~\ref{cor:coeff}
+(which relies on the Hausdorff--Young inequality and Fatou's theorem on radial limits of Poisson
+integrals), the general form of Lemma~\ref{lem:kolm} for arbitrary Herglotz functions (the Lean proof
+treats $H=(1+F)/(1-F)$ directly), Remark~\ref{rem:a0pos}, Theorem~\ref{thm:drift} for $d>0$ (the
+formal counterexample covers only $d=0$), the lacunarity $N_m\ge2N_{m-1}$ in
+Theorem~\ref{thm:main}(iii) (the formal statement asserts only aperiodicity, $a_0=0$ and
+$\tR\notin L^3$), and the identification of the formal
+statements with the classical formulations in terms of $R_f$ and $L^p(\T)$, which is the elementary
+comparison recorded above. The proofs in this paper follow the formal ones; constants occasionally
+differ by harmless factors.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Aperiodicity}
+The following characterisation is standard; we include it because it is used in
+Section~\ref{sec:p3} and because the formal version needs no assumption on $a_0$.
+
+\begin{lemma}\label{lem:aper}
+Let $a_k\ge0$, $k\ge0$, with $\sum_{k\ge0}a_k=1$, and $F(z)=\sum_{k\ge0}a_kz^k$. Then $F(z)=1$,
+$|z|\le1$, implies $z=1$ if and only if there is no integer $d\ge2$ dividing every $k\ge1$ with
+$a_k\ne0$.
+\end{lemma}
+
+\begin{proof}
+If such a $d$ exists, $\zeta=e^{2\pi i/d}\ne1$ satisfies $\zeta^k=1$ whenever $a_k\ne0$, so
+$F(\zeta)=\sum_ka_k=1$. Conversely, let $|z|\le1$ and $F(z)=1$. Then
+$\sum_ka_k(1-\Re z^k)=\Re(1-F(z))=0$ with nonnegative terms, so $\Re z^k=1$, and hence $z^k=1$ since
+$|z^k|\le1$, for every $k$ with $a_k\ne0$. If no $k\ge1$ has $a_k\ne0$, then $d=2$ divides every such
+$k$ vacuously. Otherwise $z^{k_1}=1$ for some $k_1\ge1$, so $z$ has finite order $n\ge1$, and $n$
+divides every $k$ with $a_k\ne0$; by assumption $n=1$, that is, $z=1$.
+\end{proof}
+
+In particular, if $F\in\Ap$ and $a_1>0$, then $F$ is aperiodic.
+
+\subsection{Herglotz positivity and a Poisson--Fatou inequality}
+For $w\in\overline{\D}\setminus\{1\}$,
+\begin{equation}\label{eq:herglotz}
+\Re\frac1{1-w}=\frac{1-|w|^2+|1-w|^2}{2|1-w|^2}\ge\frac12 .
+\end{equation}
+Hence, if $F\in\Ap$ is aperiodic, $G=(1-F)^{-1}$ is holomorphic in $\D$ with $\Re G\ge1/2$, and
+$G$ extends continuously to $\overline{\D}\setminus\{1\}$, because $F$ is continuous on
+$\overline{\D}$ (its coefficients are absolutely summable).
+
+Let $P_r(\varphi)=(1-r^2)/(1-2r\cos\varphi+r^2)$ denote the Poisson kernel.
+
+\begin{lemma}\label{lem:pf}
+Let $F\in\Ap$ be aperiodic and $0\le r<1$. Then
+\[
+\int_{-\pi}^{\pi}P_r(\varphi)\,\Re\frac1{1-f(\varphi)}\,d\varphi\le2\pi\,\Re\frac1{1-F(r)} .
+\]
+\end{lemma}
+
+\begin{proof}
+For $\rho\in(0,1)$ the function $z\mapsto G(\rho z)$ is holomorphic in a disc of radius $1/\rho>1$, so
+the Poisson formula gives
+$\int_{-\pi}^{\pi}P_r(\varphi)\Re G(\rho e^{i\varphi})\,d\varphi=2\pi\Re G(\rho r)$. The integrands are
+nonnegative, and as $\rho\uparrow1$ they converge to $P_r(\varphi)\Re(1-f(\varphi))^{-1}$ for every
+$\varphi\ne0$, by the continuity of $G$ on $\overline{\D}\setminus\{1\}$. Fatou's lemma and the
+continuity of $G$ at $r\in\D$ give the claim.
+\end{proof}
+
+The Poisson kernel at radius $1-h$ is large on $[-2h,2h]$: if $0<h\le1$ and $|\varphi|\le2h$, then
+\begin{equation}\label{eq:poisson}
+P_{1-h}(\varphi)\ge\frac1{5h}.
+\end{equation}
+Indeed, the numerator equals $h(2-h)\ge h$, and the denominator equals
+$h^2+2(1-h)(1-\cos\varphi)\le h^2+(1-h)\varphi^2\le5h^2$.
+
+\subsection{Tail mass}
+For $F\in\Ap$ and $h>0$ put $T_h:=\sum_{k:\,kh>\pi/4}a_k$. If $0<h\le1$ then
+\begin{equation}\label{eq:tail}
+T_h\le3\,(1-F(1-h)).
+\end{equation}
+Indeed $1-F(1-h)=\sum_ka_k(1-(1-h)^k)$, and for $kh>\pi/4$ we have
+$(1-h)^k\le e^{-kh}\le e^{-\pi/4}<2/3$, so the corresponding terms are at least $a_k/3$.
+
+\section{The range $p<3$ and weak $L^3$}\label{sec:window}
+
+Fix $F\in\Ap$ and $k_0\ge1$ with $a_{k_0}>0$, and put $c:=k_0a_{k_0}>0$. For $h>0$ let
+$B_h:=\{\theta:h\le|\theta|\le2h\}$, and write $g(\theta):=1-f(\theta)$. We use the decomposition
+\[
+\Re g(\theta)=\sum_ka_k(1-\cos k\theta),\qquad-\Im g(\theta)=S_{\rm lo}(\theta)+S_{\rm hi}(\theta),
+\]
+where $S_{\rm lo}$ and $S_{\rm hi}$ are the sums of $a_k\sin k\theta$ over $kh\le\pi/4$ and
+$kh>\pi/4$, respectively.
+
+\begin{prop}[Resonance dichotomy]\label{prop:dich}
+Let $h>0$ with $k_0h\le\pi/4$, $\theta\in B_h$ and $p\ge2$. Then $g(\theta)\ne0$, and
+\begin{equation}\label{eq:dich}
+|\tR(\theta)|^p\le\Big(\frac{2\pi}{c}\Big)^p+\Big(\frac{\pi^2}{ch}\Big)^{p-2}\frac{8\pi^2}{c^2}\,T_h\,
+\Re\frac1{g(\theta)} .
+\end{equation}
+Moreover $|\tR(\theta)|\le\pi^2/(ch)$, and if $|g(\theta)|\ge ch/\pi$ then
+$|\tR(\theta)|\le2\pi/c$, while if $|g(\theta)|<ch/\pi$ then
+$|\tR(\theta)|^2\le8\pi^2c^{-2}T_h\Re(1/g(\theta))$.
+\end{prop}
+
+\begin{proof}
+Since $f(-\theta)=\overline{f(\theta)}$, both sides of \eqref{eq:dich} are even in $\theta$, and we may
+assume $h\le\theta\le2h$. Then $0<k_0\theta\le\pi/2$, and the inequality $1-\cos x\ge2x^2/\pi^2$,
+$|x|\le\pi$, gives
+\[
+\Re g(\theta)\ge a_{k_0}(1-\cos k_0\theta)\ge\frac{2}{\pi^2}a_{k_0}k_0^2\theta^2\ge\frac2{\pi^2}ch^2>0 .
+\]
+As $|1-e^{i\theta}|\le\theta\le2h$, we get $|\tR(\theta)|\le2h/\Re g(\theta)\le\pi^2/(ch)$.
+
+Put $m:=ch/\pi$. If $|g(\theta)|\ge m$, then $|\tR(\theta)|\le2h/m=2\pi/c$. Suppose $|g(\theta)|<m$.
+For $kh\le\pi/4$ we have $0\le k\theta\le\pi/2$, so all terms of $S_{\rm lo}$ are nonnegative and
+$\sin x\ge2x/\pi$ on $[0,\pi/2]$ gives $S_{\rm lo}(\theta)\ge a_{k_0}\cdot2k_0\theta/\pi\ge2m$. Since
+$|S_{\rm lo}+S_{\rm hi}|=|\Im g|\le|g|<m$, we obtain $|S_{\rm hi}(\theta)|>m$; in particular
+$T_h>0$. For $\lambda\ge0$ and real $x$,
+$\lambda|\sin x|\le\lambda^2/2+\sin^2x/2\le\lambda^2/2+(1-\cos x)$. Multiplying by $a_k$ and summing
+over $kh>\pi/4$,
+\[
+\lambda|S_{\rm hi}(\theta)|\le\frac{\lambda^2}{2}T_h+\sum_{kh>\pi/4}a_k(1-\cos k\theta)
+\le\frac{\lambda^2}{2}T_h+\Re g(\theta).
+\]
+With $\lambda=m/T_h$ this yields $m^2\le2T_h\Re g(\theta)$. Therefore
+\begin{align*}
+m^2|\tR(\theta)|^2&\le2T_h\frac{|1-e^{i\theta}|^2\,\Re g(\theta)}{|g(\theta)|^2}
+=2T_h|1-e^{i\theta}|^2\,\Re\frac1{g(\theta)}\\
+&\le8h^2T_h\,\Re\frac1{g(\theta)},
+\end{align*}
+which is the claimed bound for $|\tR|^2$. Writing $|\tR|^p=|\tR|^{p-2}|\tR|^2$ and using
+$|\tR|\le\pi^2/(ch)$ gives \eqref{eq:dich} in this case. In both cases the right-hand side of
+\eqref{eq:dich} dominates, since its terms are nonnegative.
+\end{proof}
+
+\begin{prop}[Local mass]\label{prop:mass}
+Let $F\in\Ap$ be aperiodic and $0<h\le1/2$. Then $B_h\subset(-\pi,\pi]$ and
+\[
+\int_{B_h}\Re\frac1{g(\theta)}\,d\theta\le\frac{10\pi h}{1-F(1-h)},\qquad\text{hence}\qquad
+T_h\int_{B_h}\Re\frac1{g(\theta)}\,d\theta\le30\pi h .
+\]
+\end{prop}
+
+\begin{proof}
+Note $1-F(1-h)\ge a_{k_0}(1-(1-h)^{k_0})>0$. By \eqref{eq:poisson} and Lemma~\ref{lem:pf},
+$\int_{B_h}\Re g^{-1}\le5h\int_{-\pi}^{\pi}P_{1-h}\Re g^{-1}\le10\pi h\,\Re(1-F(1-h))^{-1}$, and
+$F(1-h)$ is real. The second inequality follows from \eqref{eq:tail}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+Let $2\le p<3$ and $h_0:=\min\{1/2,\pi/(4k_0)\}$. By Propositions~\ref{prop:dich} and~\ref{prop:mass},
+for $0<h\le h_0$,
+\begin{equation}\label{eq:band}
+\int_{B_h}|\tR|^p\,d\theta\le2h\Big(\frac{2\pi}{c}\Big)^p
++\frac{240\pi^3}{c^2}\Big(\frac{\pi^2}{c}\Big)^{p-2}h^{3-p}.
+\end{equation}
+The bands $B_{h_02^{-j}}$, $j\ge1$, cover $\{0<|\theta|\le h_0\}$, and
+$\sum_jh_0^{3-p}2^{-j(3-p)}<\infty$ since $p<3$. On the compact set $\{h_0\le|\theta|\le\pi\}$
+the function $g$ is continuous and, by aperiodicity, does not vanish; hence $\tR$ is bounded there.
+Thus $\tR\in L^p(-\pi,\pi)$ for $p\in[2,3)$, and for $p\in(0,2)$ by H\"older's inequality on a set of
+finite measure.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+Let $h_0$ be as above, $M_0:=\sup\{|\tR(\theta)|:h_0\le|\theta|\le\pi\}$ and
+$s_0:=\max\{2\pi/c,M_0\}$. Let $s\ge s_0$. If $|\tR(\theta)|>s$ and $\theta\ne0$, then $|\theta|<h_0$, so
+$\theta\in B_h$ for some $h=h_02^{-j}$, $j\ge1$, and by Proposition~\ref{prop:dich} necessarily
+$|g(\theta)|<ch/\pi$ and $s<\pi^2/(ch)$. By Chebyshev's inequality, the second bound of
+Proposition~\ref{prop:dich} and Proposition~\ref{prop:mass},
+\[
+\meas\{\theta\in B_h:|\tR(\theta)|>s\}\le\frac{8\pi^2T_h}{c^2s^2}\int_{B_h}\Re\frac1g\le
+\frac{240\pi^3}{c^2s^2}\,h .
+\]
+Summing over the dyadic $h<\pi^2/(cs)$, whose sum is less than $2\pi^2/(cs)$, gives
+$\meas\{|\tR|>s\}\le480\pi^5c^{-3}s^{-3}$. For $0<s<s_0$ the trivial bound $2\pi\le2\pi s_0^3s^{-3}$
+applies. Hence (ii) holds with $C=\max\{480\pi^5c^{-3},2\pi s_0^3\}$.
+\end{proof}
+
+\begin{rem}\label{rem:a0}
+Propositions~\ref{prop:dich}, \ref{prop:mass} and parts (i), (ii) of Theorem~\ref{thm:main} remain
+valid, with the same proofs, for $F(z)=\sum_{k\ge0}a_kz^k$ with $a_0\in[0,1)$, $a_k\ge0$, $\sum a_k=1$,
+aperiodic in the above sense; the Lean statements are formulated in this generality. (This also
+follows from the case $a_0=0$: $F_1:=(F-a_0)/(1-a_0)\in\Ap$ is aperiodic, and
+$1-F=(1-a_0)(1-F_1)$, so $\tR=(1-a_0)^{-1}\widetilde R_{f_1}$.) For $a_0>0$,
+however, $(1-F)^{-1}$ is no longer the generating function of a renewal sequence in the classical
+sense, and we state the theorem for $\Ap$.
+\end{rem}
+
+\section{The endpoint $p=3$}\label{sec:p3}
+
+We construct $F(z)=\sum_{m\ge0}w_mz^{N_m}$ with integers $1=N_0<N_1<N_2<\cdots$ and weights
+$w_m>0$, $\sum_mw_m=1$. Write $\tau_m:=\sum_{j>m}w_j$ for the tail masses, and for $m\ge1$
+\[
+\mu_m:=\sum_{j<m}w_jN_j,\qquad\sigma_m:=\sum_{j<m}w_jN_j^2,\qquad
+P_m(\theta):=\sum_{j\le m}w_j(1-e^{iN_j\theta}).
+\]
+Since $1-f(\theta)=\sum_jw_j(1-e^{iN_j\theta})$, we have
+\begin{equation}\label{eq:partial}
+|1-f(\theta)-P_m(\theta)|\le2\tau_m,\qquad\theta\in\R .
+\end{equation}
+
+\begin{lemma}[One stage]\label{lem:stage}
+Let $m\ge1$, $M:=N_m$, $v:=w_m\in(0,1]$, $\mu:=\mu_m$, $\sigma:=\sigma_m$, and assume
+\begin{equation}\label{eq:stagecond}
+\mu\le vM,\qquad 2\tau_m\le h^2,\quad\text{where } h:=\frac{2\pi}{M+\mu/v},\qquad
+K\ge2\sigma+\frac{2\mu^2}{v}+3 .
+\end{equation}
+For $r\ge0$ put $t_r:=(r+1)h$ and $I_r:=[t_r-t_r^2/M,\,t_r+t_r^2/M]$. Then $|1-f(\theta)|\le Kt_r^2$
+for $\theta\in I_r$. If, in addition, $F$ is aperiodic, then
+\[
+\int_0^\pi|\tR(\theta)|^3\,d\theta\ge\frac{1}{\pi^4K^3}\sum_{n=1}^{\lfloor M/13\rfloor}\frac1n .
+\]
+\end{lemma}
+
+\begin{proof}
+We use $|1-e^{ix}+ix|\le x^2/2$, $x\in\R$. Since $(M+\mu/v)t_r=2\pi(r+1)$, we have
+$e^{iMt_r}=e^{-i\mu t_r/v}$. Hence, with $t=t_r$,
+\[
+\sum_{j<m}w_j(1-e^{iN_jt})=-i\mu t+E_1,\qquad v(1-e^{iMt})=v(1-e^{-i\mu t/v})=i\mu t+E_2,
+\]
+with $|E_1|\le\sigma t^2/2$ and $|E_2|\le\mu^2t^2/(2v)$, so that
+$|P_m(t_r)|\le(\sigma/2+\mu^2/(2v))t_r^2$. Next, $|P_m(\theta)-P_m(t)|\le\sum_{j\le m}w_jN_j|\theta-t|
+=(\mu+vM)|\theta-t|$, which is at most $2vM\cdot t_r^2/M\le2t_r^2$ for $\theta\in I_r$. Finally
+$2\tau_m\le h^2\le t_r^2$. By \eqref{eq:partial}, $|1-f(\theta)|\le(\sigma/2+\mu^2/(2v)+3)t_r^2\le
+Kt_r^2$ on $I_r$.
+
+For the integral, let $0\le r\le M/13-1$. Since $h\le2\pi/M$, we have $t_r\le2\pi/13<1/2$, hence
+$t_r/M<1/2$ and $t_r^2<1/4$. Consequently $I_r\subset[t_r/2,\,3t_r/2]\subset(0,\pi)$, and the
+intervals $I_r$ are pairwise disjoint, because their half-length $t_r^2/M$ is less than
+$\pi/(2M)\le\pi/(M+\mu/v)=h/2$, where $\mu/v\le M$ was used. For $\theta\in I_r$ we have
+$|1-e^{i\theta}|\ge2\theta/\pi\ge t_r/\pi$, and $f(\theta)\ne1$ by aperiodicity, so
+$|\tR(\theta)|\ge1/(\pi Kt_r)$. Since $Mt_r=(r+1)Mh\le2\pi(r+1)$,
+\[
+\int_{I_r}|\tR|^3\ge\frac{2t_r^2}{M}\cdot\frac{1}{\pi^3K^3t_r^3}=\frac{2}{\pi^3K^3Mt_r}\ge
+\frac{1}{\pi^4K^3(r+1)} .
+\]
+Summing over $r+1=1,\dots,\lfloor M/13\rfloor$ gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(iii)}]
+Put $N_0=1$, $w_0=\tau_0=1/2$. Suppose $N_j$, $w_j$ ($j<m$) and $\tau_{m-1}$ have been chosen, $m\ge1$;
+then $\mu=\mu_m$ and $\sigma=\sigma_m$ are known. Put $K_m:=2\sigma+4\mu^2/\tau_{m-1}+3$ and choose an
+integer $N_m\ge2N_{m-1}$ with
+\[
+N_m\ge\frac{2\mu}{\tau_{m-1}},\qquad\sum_{n=1}^{\lfloor N_m/13\rfloor}\frac1n\ge m\pi^4K_m^3 .
+\]
+Then put
+$\tau_m:=\min\{\tau_{m-1}/2,\ \tfrac12(2\pi/(N_m+2\mu/\tau_{m-1}))^2\}$ and $w_m:=\tau_{m-1}-\tau_m$.
+Thus $\tau_m\le2^{-m-1}$, $w_m\in[\tau_{m-1}/2,\tau_{m-1}]$, $\sum_{j\le m}w_j=1-\tau_m\to1$, and
+$\tau_m=\sum_{j>m}w_j$. Let $F(z)=\sum_mw_mz^{N_m}$, i.e.\ $a_k=w_m$ if $k=N_m$ and $a_k=0$ otherwise.
+Then $F\in\Ap$, and $F$ is aperiodic by Lemma~\ref{lem:aper}, since $a_1=1/2>0$.
+
+We check \eqref{eq:stagecond} at stage $m$ with $K=K_m$. As $v=w_m\ge\tau_{m-1}/2$, we get
+$vM\ge\tau_{m-1}N_m/2\ge\mu$ and $2\mu^2/v\le4\mu^2/\tau_{m-1}$. Moreover $\mu/v\le2\mu/\tau_{m-1}$, so
+$h\ge2\pi/(N_m+2\mu/\tau_{m-1})$ and $2\tau_m\le h^2$. Lemma~\ref{lem:stage} yields
+$\int_0^\pi|\tR|^3\ge m$ for every $m\ge1$, hence $\tR\notin L^3(-\pi,\pi)$.
+\end{proof}
+
+Since $\tR$ is bounded on $\{\delta\le|\theta|\le\pi\}$ for every $\delta>0$, the function of
+Theorem~\ref{thm:main}(iii) satisfies $\int_{-\delta}^{\delta}|\tR|^3=\infty$ for every $\delta>0$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:coeff}]
+Let $d_n:=b_n-b_{n-1}$, $n\ge0$, with $b_{-1}:=0$, so that $(1-z)(1-F(z))^{-1}=\sum_{n\ge0}d_nz^n$ in
+$\D$. Suppose $\sum_n|d_n|^{3/2}<\infty$. By the Hausdorff--Young inequality the series
+$\sum_nd_ne^{in\theta}$, which converges in $L^2$, defines a function $\phi\in L^3(-\pi,\pi)$; its
+Poisson integral is $\sum_nd_nr^ne^{in\theta}=(1-re^{i\theta})(1-F(re^{i\theta}))^{-1}$. By Fatou's
+theorem the Poisson integral converges radially to $\phi(\theta)$ for almost every $\theta$, while by
+continuity of $F$ on $\overline{\D}$ and aperiodicity it converges to $\tR(\theta)$ for every
+$\theta\ne0$. Hence $\tR=\phi\in L^3$, contradicting Theorem~\ref{thm:main}(iii). Since
+$\ell^q\subset\ell^{3/2}$ for $q\le3/2$, the claim follows. (For $q<3/2$ the divergence of
+$\sum_k|b_{k+1}-b_k|^q$ for a suitable aperiodic $F$ already follows in the same way from the example
+of \cite[Corollary~5.13]{GomilkoTomilov2021ErdosKingman} with $R_f\notin L^{q'}$, $q'>3$; only the
+case $q=3/2$ requires Theorem~\ref{thm:main}(iii).)
+\end{proof}
+
+\section{Sublevel sets of $1-F$}\label{sec:sublevel}
+
+\subsection{A harmonic majorant}
+For $\lambda>0$ and $\Re w>0$ put
+\[
+q_\lambda(w):=\frac{w+i\lambda}{w-i\lambda},\qquad h_\lambda(w):=2-\frac2\pi\Arg q_\lambda(w),
+\]
+where $\Arg$ is the principal argument. Geometrically, $\Arg q_\lambda(w)$ is the angle under which
+the segment $[-i\lambda,i\lambda]$ is seen from $w$, and $h_\lambda/2$ is the harmonic measure of
+$\{iy:|y|>\lambda\}$ with respect to the right half-plane, evaluated at $w$; we only use the
+following elementary properties.
+
+\begin{lemma}\label{lem:hlambda}
+Let $\lambda>0$ and $\Re w>0$. Then
+\[
+\Re q_\lambda(w)=\frac{|w|^2-\lambda^2}{|w-i\lambda|^2},\qquad
+\Im q_\lambda(w)=\frac{2\lambda\Re w}{|w-i\lambda|^2}>0 .
+\]
+Consequently $0<h_\lambda(w)<2$; $h_\lambda(w)\ge1$ if and only if $|w|\ge\lambda$; $h_\lambda$ is
+harmonic, being the real part of $2+(2i/\pi)\operatorname{Log}q_\lambda$; and
+\[
+h_\lambda(1)=2-\frac4\pi\arctan\lambda=\frac4\pi\arctan\frac1\lambda .
+\]
+\end{lemma}
+
+\begin{proof}
+The formulas for $q_\lambda$ follow from
+$(w+i\lambda)(\overline{w}+i\lambda)=|w|^2-\lambda^2+2i\lambda\Re w$. Since $\Im q_\lambda>0$,
+$\Arg q_\lambda\in(0,\pi)$, which gives $0<h_\lambda<2$, and $h_\lambda\ge1$ iff
+$\Arg q_\lambda\le\pi/2$ iff $\Re q_\lambda\ge0$ iff $|w|\ge\lambda$. As $q_\lambda$ maps the right
+half-plane into the upper half-plane, where the principal logarithm is holomorphic, and
+$\Re(i\operatorname{Log}q)=-\Arg q$, the function $h_\lambda$ is harmonic. Finally, with
+$t=\arctan\lambda\in(0,\pi/2)$, $q_\lambda(1)=(1+i\lambda)^2/(1+\lambda^2)=\cos2t+i\sin2t$, so
+$\Arg q_\lambda(1)=2t$, and $\arctan(1/\lambda)=\pi/2-\arctan\lambda$.
+\end{proof}
+
+\begin{rem}
+In the notation $w=x+iy$, one has
+$\Arg q_\lambda(w)=\arctan\frac{y+\lambda}{x}-\arctan\frac{y-\lambda}{x}$ for $x>0$, so $h_\lambda$
+coincides with
+$\frac2\pi\big(\pi-\arctan\frac{y+\lambda}{x}+\arctan\frac{y-\lambda}{x}\big)$. On the boundary
+$x=0$ the function $h_\lambda$ has the limit $2$ at $iy$ with $|y|>\lambda$ and $0$ at $iy$ with
+$|y|<\lambda$, and it has no limit at $\pm i\lambda$; this is why the proof below works with
+$\lambda'<\lambda$ and never evaluates $h_\lambda$ on the boundary.
+\end{rem}
+
+\begin{lemma}\label{lem:kolm}
+Let $H$ be holomorphic in $\D$ with $\Re H>0$ and $H(0)=1$, let $r_n\uparrow1$ and $\lambda>0$. Then
+\[
+\meas\Big\{\theta\in(-\pi,\pi]:\liminf_{n\to\infty}|H(r_ne^{i\theta})|\ge\lambda\Big\}\le
+8\arctan\frac1\lambda .
+\]
+\end{lemma}
+
+\begin{proof}
+Denote the set by $A$; it is a Borel set. Let $0<\lambda'<\lambda$ and
+$u_n(\theta):=h_{\lambda'}(H(r_ne^{i\theta}))$. By Lemma~\ref{lem:hlambda}, $u_n$ is continuous,
+$u_n\ge0$, and, since $h_{\lambda'}\circ H$ is harmonic in $\D$, the mean value property gives
+$\int_{-\pi}^{\pi}u_n\,d\theta=2\pi h_{\lambda'}(H(0))=8\arctan(1/\lambda')$. If $\theta\in A$, then
+$|H(r_ne^{i\theta})|>\lambda'$ for all large $n$, hence $u_n(\theta)\ge1$ eventually and
+$\liminf_nu_n(\theta)\ge1$. By Fatou's lemma,
+\[
+\meas(A)\le\int_{-\pi}^{\pi}\liminf_nu_n\,d\theta\le\liminf_n\int_{-\pi}^{\pi}u_n\,d\theta
+=8\arctan\frac1{\lambda'} .
+\]
+Letting $\lambda'\uparrow\lambda$ completes the proof.
+\end{proof}
+
+No information on the existence of boundary values of $H$ is needed: at every point where $H$ has a
+finite or infinite radial limit of modulus at least $\lambda$, the $\liminf$ condition holds.
+
+\subsection{Proof of Theorem~\ref{thm:sublevel}}
+Let $F\in\Ap$. For $z\in\D$ we have $|F(z)|\le\sum_ka_k|z|^k\le|z|<1$, since $a_0=0$. Hence
+$H:=(1+F)/(1-F)=2(1-F)^{-1}-1$ is holomorphic in $\D$, $H(0)=1$, and, by \eqref{eq:herglotz},
+\[
+\Re H(z)=2\Re\frac{1}{1-F(z)}-1=\frac{1-|F(z)|^2}{|1-F(z)|^2}>0 .
+\]
+Moreover $|H|\ge2/|1-F|-1$. Let $0<\ep<\ep'<2$, $\theta\in E_\ep$ and $r_n\uparrow1$. As $F$ is
+continuous on $\overline{\D}$, $|1-F(r_ne^{i\theta})|\to|1-f(\theta)|\le\ep<\ep'$, so for large $n$
+\[
+|H(r_ne^{i\theta})|\ge\frac{2}{|1-F(r_ne^{i\theta})|}-1>\frac2{\ep'}-1=:\lambda'>0 .
+\]
+This holds also if $f(\theta)=1$. By Lemma~\ref{lem:kolm},
+$\meas(E_\ep)\le8\arctan(1/\lambda')=8\arctan(\ep'/(2-\ep'))$, and letting $\ep'\downarrow\ep$ gives
+\eqref{eq:sublevel}.
+
+If $0<\ep\le1$, then $\arctan(\ep/(2-\ep))\le\ep/(2-\ep)\le\ep$. If $\ep>1$, then
+$\meas(E_\ep)\le2\pi<8\ep$. Hence $\meas(E_\ep)\le8\ep$ for all $\ep>0$. For $\alpha\in[0,1]$ and
+$\ep\le1$ we have $\ep\le\ep^\alpha$, and for $\ep>1$ we have $2\pi<8\le8\ep^\alpha$.
+
+For $F(z)=z$ (which is aperiodic) we have $|1-e^{i\theta}|\le|\theta|$, so $E_\ep\supset(-\ep,\ep]$
+when $\ep\le2<\pi$, and $\meas(E_\ep)\ge2\ep$. If $\meas(E_\ep)\le C\ep^\alpha$ held for all aperiodic
+$F\in\Ap$ and $\ep\in(0,1]$ with some $\alpha>1$, then $2\le C\ep^{\alpha-1}\to0$ as $\ep\to0$, which is
+absurd. \qed
+
+\begin{rem}
+For $\alpha\in(0,1)$ an $f$-independent constant can also be obtained from the elementary estimate
+$\Re(w^\alpha)\ge\cos(\alpha\pi/2)|w|^\alpha$, $\Re w\ge0$, applied to $w=(1-f)^{-1}$, together with a
+local Fatou bound; this gives $\meas(E_\ep)\le10\pi^2\ep^\alpha/\cos(\alpha\pi/2)$ for aperiodic $F$ (see
+Appendix~\ref{app:lean}). This constant degenerates as $\alpha\to1$, and Theorem~\ref{thm:sublevel}
+supersedes it. One could also apply the weak type $(1,1)$ inequality for conjugate functions, with
+Davis's sharp constant \cite{Davis1974}, to $\Re G$ and $\Im G$ separately; this gives a linear bound
+with a larger constant. The majorant of Lemma~\ref{lem:hlambda} is adapted to the set
+$\{|H|\ge\lambda\}$ itself.
+\end{rem}
+
+\begin{rem}\label{rem:a0pos}
+If $a_0\in(0,1)$, put $F_1:=(F-a_0)/(1-a_0)\in\Ap$. Then $1-F=(1-a_0)(1-F_1)$, so
+$E_\ep(F)=E_{\ep/(1-a_0)}(F_1)$, and Theorem~\ref{thm:sublevel} applied to $F_1$ gives
+$\meas(E_\ep)\le8\arctan\big(\ep/(2(1-a_0)-\ep)\big)$ for $0<\ep<2(1-a_0)$. The formal theorem applies
+to $F_1$; the rescaling step is written out on paper only.
+\end{rem}
+
+\section{Exponential series with a drift}\label{sec:exp}
+
+Let $a_k\ge0$ with $\sum_ka_k=1$, real frequencies $\lambda_k\ge0$ with $a_{k_0}\lambda_{k_0}>0$ for
+some $k_0$, and $d\ge0$. Put
+\[
+\Phi(z):=dz+1-\sum_ka_ke^{-\lambda_kz},\qquad\Re z\ge0 .
+\]
+Since $\sum_ka_k=1$, we have $\Phi(z)=dz+\sum_ka_k(1-e^{-\lambda_kz})$. For $d>0$ the function
+$\Phi/d$ has the form $z+\int_{(0,\infty)}(1-e^{-zt})\,\nu(dt)$ with the finite, purely atomic measure
+$\nu=d^{-1}\sum_{\lambda_k>0}a_k\delta_{\lambda_k}$ (countably many atoms, total mass at most $1/d$), so
+that $d/\Phi$ is the Laplace transform of a standard $p$-function, by Kingman's characterisation of
+standard $p$-functions \cite{Kingman1972}; see also \cite[Section~6]{GomilkoTomilov2021ErdosKingman}; for
+$\lambda_k=k$ and $d=0$ one has $\Phi(-it)=1-f(t)$ with $f(t)=\sum_ka_ke^{ikt}$. The boundary function
+is $\Phi(-it)=1-\sum_ka_ke^{i\lambda_kt}-idt$. In \cite[Section~6]{GomilkoTomilov2021ErdosKingman} the
+continuous-time question is that of bounded variation of $p$-functions (asked by Kingman and answered
+negatively by Hawkes \cite{Hawkes1977}); the integrability question below is a different, local one.
+
+\begin{thm}\label{thm:exp}
+Let $\delta:=\pi/(4\lambda_{k_0})$. Then $\Phi(-it)\ne0$ for $0<|t|\le\delta$, and the function
+$t\mapsto t/\Phi(-it)$ belongs to weak $L^3(-\delta,\delta)$ and to $L^p(-\delta,\delta)$ for every
+$p\in(0,3)$. For $\lambda_k=k$ and $d=0$ there is a probability sequence $(a_k)$ such that
+$\int_{-\eta}^{\eta}|t/\Phi(-it)|^3\,dt=\infty$ for every $\eta>0$.
+\end{thm}
+
+The counterexample is that of Theorem~\ref{thm:main}(iii), since $|t/\Phi(-it)|$ and $|\tR(t)|$ are
+comparable for $\lambda_k=k$, $d=0$. The positive part follows the proof of
+Theorem~\ref{thm:main}(i),(ii) with three modifications.
+
+\emph{(a) Local mass in the half-plane.} Let $\Psi$ be holomorphic in $\{\Re z>0\}$ with
+$\Re\Psi\ge0$, and assume that at each boundary point $-it$, $t\in\R$, either $\Psi$ is continuous
+from inside the half-plane or $\Re\Psi(-it)\le0$. Then for $h>0$
+\begin{equation}\label{eq:halfplane}
+\int_{-2h}^{2h}\Re\Psi(-it)\,dt\le10\pi h\,\Re\Psi(h).
+\end{equation}
+To see this, let $\eta>0$, $R\ge2h$, and apply the Poisson formula to $\zeta\mapsto\Psi(\eta+R(1-\zeta))$
+on a disc of radius slightly larger than $1$ (its image lies in $\{\Re z>0\}$), at the point
+$r=1-h/R$; by \eqref{eq:poisson} with $h/R$ in place of $h$, after the substitution $t=R\varphi$,
+\[
+\int_{-2h}^{2h}\Re\Psi\big(\eta+R(1-e^{it/R})\big)\,dt\le10\pi h\,\Re\Psi(\eta+h).
+\]
+Letting $\eta\to0$, $R\to\infty$ along a sequence, $\eta+R(1-e^{it/R})\to-it$, and Fatou's lemma gives
+\eqref{eq:halfplane}. Since $\Re\Phi(z)\ge1-\sum_ka_ke^{-\lambda_k\Re z}>0$ for $\Re z>0$, this applies
+to $\Psi=1/\Phi$ and yields $\int_{-2h}^{2h}\Re\Phi(-it)^{-1}dt\le10\pi h/\Phi(h)$, with
+$\Phi(h)\ge1-\sum_ka_ke^{-\lambda_kh}\ge\frac13\sum_{\lambda_kh>\pi/4}a_k$.
+
+\emph{(b) Dichotomy.} With $c:=\lambda_{k_0}a_{k_0}$, $T_h:=\sum_{\lambda_kh>\pi/4}a_k$ and
+$\lambda_{k_0}h\le\pi/4$, for $h\le|t|\le2h$,
+\[
+\Big(\frac{|t|}{|\Phi(-it)|}\Big)^2\le\Big(\frac{2\pi}c\Big)^2+\frac{8\pi^2}{c^2}\,T_h\,
+\Re\frac1{\Phi(-it)} .
+\]
+The proof is that of Proposition~\ref{prop:dich}, with $|1-e^{i\theta}|$ replaced by $|t|$ and $k$ by
+$\lambda_k$; note that $\Re\Phi(-it)=\sum_ka_k(1-\cos\lambda_kt)$, and that the drift contributes
+$-dt$ to $\Im\Phi(-it)$, which has the same sign as the low-frequency part
+$-\sum_{\lambda_kh\le\pi/4}a_k\sin\lambda_kt$ and therefore only helps. (The formal version holds for
+all $|t|\le2h$, with the constants $(\pi/c)^2$ and $2\pi^2/c^2$.)
+
+\emph{(c) Pointwise bound.} For $0<|\lambda_{k_0}t|\le\pi$,
+$\Re\Phi(-it)\ge a_{k_0}(1-\cos\lambda_{k_0}t)\ge c'\,t^2$ with $c':=2a_{k_0}\lambda_{k_0}^2/\pi^2$, so
+$\Phi(-it)\ne0$ and $|t|/|\Phi(-it)|\le1/(c'|t|)$.
+
+With (a)--(c) in place of Propositions~\ref{prop:dich}, \ref{prop:mass} and the bound
+$|\tR|\le\pi^2/(ch)$, the dyadic summations of Section~\ref{sec:window} give the weak $L^3$ bound on
+$[-\delta,\delta]$, and then $L^p$, $0<p<3$, since a weak $L^3$ function on a set of finite measure
+lies in $L^p$ for $p<3$. All these steps are formalised.
+
+The counterexample survives a positive drift.
+
+\begin{thm}\label{thm:drift}
+For every $d\ge0$ there is a probability sequence $(a_k)_{k\ge1}$ with $a_1=1/2$ such that, with
+$\lambda_k=k$, $\int_{-\eta}^{\eta}|t/\Phi(-it)|^3\,dt=\infty$ for every $\eta>0$. For $d>0$ the
+function $d/\Phi$ is the Laplace transform of a standard $p$-function \cite{Kingman1972} whose Laplace
+exponent $\Phi/d=z+\int_{(0,\infty)}(1-e^{-zt})\,\nu(dt)$ has $c=0$ and finite, purely atomic L\'evy
+measure $\nu=d^{-1}\sum_ka_k\delta_k$ (countably many atoms, total mass $1/d$).
+\end{thm}
+
+\begin{proof}
+For $d=0$ this is Theorem~\ref{thm:main}(iii). Let $d>0$; we repeat Section~\ref{sec:p3} with
+$a_k=w_m$ for $k=N_m$, and $\mu$ replaced by $\mu^\ast:=\mu+d$ in the choice of the resonance points.
+Put $Q_m(\theta):=-id\theta+P_m(\theta)$, so that $|\Phi(-i\theta)-Q_m(\theta)|\le2\tau_m$. In
+Lemma~\ref{lem:stage} assume $\mu^\ast\le vM$, $2\tau_m\le h^2$ with $h:=2\pi/(M+\mu^\ast/v)$, and
+$K\ge2\sigma+2(\mu^\ast)^2/v+3$, and let $t_r=(r+1)h$, $I_r$ as before. Since
+$(M+\mu^\ast/v)t_r=2\pi(r+1)$, we have $e^{iMt_r}=e^{-i\mu^\ast t_r/v}$, and
+\[
+Q_m(t_r)=-idt_r+(-i\mu t_r+E_1)+(i\mu^\ast t_r+E_2)=E_1+E_2,
+\]
+with $|E_1|\le\sigma t_r^2/2$ and $|E_2|\le(\mu^\ast)^2t_r^2/(2v)$: the first order terms cancel exactly
+and the drift produces no second order error. The Lipschitz constant of $Q_m$ is
+$d+\mu+vM=\mu^\ast+vM\le2vM$, so $|Q_m(\theta)-Q_m(t_r)|\le2t_r^2$ on $I_r$, and as before
+$|\Phi(-i\theta)|\le Kt_r^2$ on $I_r$. The intervals $I_r$, $0\le r\le M/13-1$, are disjoint and
+contained in $[t_r/2,3t_r/2]\subset(0,\pi)$ by the same computation (now $\mu^\ast/v\le M$ and
+$h\le2\pi/M$). Since $a_1>0$, $\Re\Phi(-i\theta)=\sum_ka_k(1-\cos k\theta)>0$ for
+$\theta\in(0,2\pi)$, so $\Phi(-i\theta)\ne0$ there, and on $I_r$ we get
+$|\theta/\Phi(-i\theta)|\ge(t_r/2)/(Kt_r^2)$. Hence
+\[
+\int_{I_r}\Big|\frac{\theta}{\Phi(-i\theta)}\Big|^3d\theta\ge\frac{2t_r^2}{M}\cdot\frac1{8K^3t_r^3}
+\ge\frac1{8\pi K^3(r+1)},
+\]
+and $\int_0^\pi|\theta/\Phi(-i\theta)|^3\ge(8\pi K^3)^{-1}\sum_{n\le M/13}n^{-1}$. In the inductive
+choice put $K_m:=2\sigma+4(\mu+d)^2/\tau_{m-1}+3$ and require $N_m\ge2N_{m-1}$,
+$N_m\ge2(\mu+d)/\tau_{m-1}$ and $\sum_{n\le N_m/13}n^{-1}\ge8\pi mK_m^3$; put
+$\tau_m:=\min\{\tau_{m-1}/2,\tfrac12(2\pi/(N_m+2(\mu+d)/\tau_{m-1}))^2\}$ and $w_m:=\tau_{m-1}-\tau_m$.
+Exactly as in the proof of Theorem~\ref{thm:main}(iii), $w_m\ge\tau_{m-1}/2$ gives
+$\mu^\ast\le vM$, $2(\mu^\ast)^2/v\le4(\mu+d)^2/\tau_{m-1}$ and $2\tau_m\le h^2$, so
+$\int_0^\pi|\theta/\Phi(-i\theta)|^3\ge m$ for every $m$. As $\Phi(-i\theta)\ne0$ is continuous on
+$\{\eta\le|\theta|\le\pi\}$ and $|\Phi(i\theta)|=|\Phi(-i\theta)|$, the integral over
+$[-\eta,\eta]$ diverges for every $\eta>0$. Finally $\Phi(z)=dz+\sum_ka_k(1-e^{-kz})$, which gives
+the stated form of $\Phi/d$; $\nu$ is a finite measure on $\{N_m:m\ge0\}\subset(0,\infty)$.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+
+\begin{problem}\label{prob:drift}
+Let $\varphi(z)=z+\int_{(0,\infty)}(1-e^{-zt})\,\nu(dt)$ be the Laplace exponent of a standard
+$p$-function with $c=0$, as in \cite[Section~6]{GomilkoTomilov2021ErdosKingman}, where $\nu\ne0$ is a
+measure on $(0,\infty)$ with $\int\min(1,t)\,\nu(dt)<\infty$, possibly infinite or not purely atomic.
+(For $\nu=0$ one has $t/\varphi(-it)=i$.) Is $t/\varphi(-it)$ always in weak $L^3$, and in $L^p$ for $p<3$, near
+$t=0$? (For $c>0$ the function is bounded near $0$, since $\varphi(0)=c\ne0$.)
+\end{problem}
+
+For finite, purely atomic $\nu\ne0$, Theorem~\ref{thm:exp} gives a positive answer, and
+Theorem~\ref{thm:drift} shows that the exponent $3$ cannot be improved, since $L^3$ fails for some
+such $\nu$ (not for all). The proof of
+Theorem~\ref{thm:exp} splits $\nu$ into low and high frequencies, which makes sense for any $\nu$,
+but we have not checked the remaining details for infinite $\nu$, and the formalisation covers only
+finite, purely atomic $\nu$.
+
+\begin{problem}\label{prob:kappa}
+Determine $\kappa=\sup_{F\in\Ap}\limsup_{\ep\downarrow0}\ep^{-1}\meas(E_\ep)$, which lies in $[2,4]$
+by Theorem~\ref{thm:sublevel}. Is it attained by $F(z)=z$?
+\end{problem}
+
+\begin{problem}\label{prob:q}
+For which $q\in(3/2,2)$ does $\sum_k|b_{k+1}-b_k|^q<\infty$ hold for every aperiodic $F\in\Ap$?
+\end{problem}
+
+\section*{Acknowledgement}
+The author is grateful to the developers of Lean and Mathlib.
+
+\appendix
+\section{Lean declarations}\label{app:lean}
+
+All declarations below are proved without \texttt{sorry} and depend only on the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The new module for this paper is
+\begin{center}
+\lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity};
+\end{center}
+the others were developed earlier in the same library.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\hline
+Statement & Lean declaration(s)\\
+\hline
+\endhead
+Lemma~\ref{lem:aper} & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.aperiodic_iff_no_common_period}\\
+\eqref{eq:herglotz} & \lean{OperatorTheoryNotes.HerglotzCalderonRenewal.re_inv_one_sub_eq}, \lean{OperatorTheoryNotes.HerglotzCalderonRenewal.half_le_re_inv_one_sub}\\
+Lemma~\ref{lem:pf} & \lean{OperatorTheoryNotes.RenewalCriticalWindow.lintegral_poisson_re_inv_le}\\
+\eqref{eq:poisson}, \eqref{eq:tail} & \lean{OperatorTheoryNotes.RenewalCriticalWindow.poisson_ge}, \lean{OperatorTheoryNotes.RenewalCriticalWindow.tailMass_le}\\
+Proposition~\ref{prop:dich} & \lean{OperatorTheoryNotes.RenewalCriticalWindow.norm_rpow_le_of_mem_band}\\
+Proposition~\ref{prop:mass} & \lean{OperatorTheoryNotes.RenewalCriticalWindow.lintegral_band_re_inv_le}\\
+\eqref{eq:band} & \lean{OperatorTheoryNotes.RenewalCriticalWindow.lintegral_band_rpow_le}\\
+Theorem~\ref{thm:main}(i) & \lean{OperatorTheoryNotes.RenewalCriticalWindow.memLp_of_lt_three}\\
+Theorem~\ref{thm:main}(ii) & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.exists_volume_lt_norm_le}\\
+Lemma~\ref{lem:stage} & \lean{OperatorTheoryNotes.RenewalCriticalExponentThree.norm_le_on_resonance}, \lean{OperatorTheoryNotes.RenewalCriticalExponentThree.stage_lintegral_lower_bound}\\
+Theorem~\ref{thm:main}(iii) & \lean{OperatorTheoryNotes.RenewalCriticalExponentThree.exists_aperiodic_not_memLp_three}\\
+Theorem~\ref{thm:main} (combined) & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.weakLThree_and_not_memLp_three}\\
+Lemma~\ref{lem:hlambda} & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.re_cay}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.im_cay}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.majorant_nonneg}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.one_le_majorant}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.majorant_one}\\
+Lemma~\ref{lem:kolm} for $H=(1+F)/(1-F)$ & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.integral_majorant_herg}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.re_herg_pos}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_of_lt}\\
+Theorem~\ref{thm:sublevel}, \eqref{eq:sublevel} & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_arctan}\\
+Theorem~\ref{thm:sublevel}, linear and power bounds & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_mul}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_rpow}\\
+Theorem~\ref{thm:sublevel}, $F(z)=z$ & \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_exp_ge_two_eps}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.single_one_aperiodic}, \lean{OperatorTheoryNotes.RenewalSublevelEndpointAndAperiodicity.not_forall_volume_le_rpow_of_one_lt}\\
+Remark after Theorem~\ref{thm:sublevel} ($\alpha<1$) & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.volume_norm_one_sub_le_le}\\
+\eqref{eq:halfplane} & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.lintegral_re_le_of_halfPlane}, \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.lintegral_re_inv_symb_le}\\
+Section~\ref{sec:exp}(b), (c) & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.sq_div_norm_symb_le}, \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.div_norm_symb_le}\\
+Theorem~\ref{thm:exp} & \lean{OperatorTheoryNotes.RenewalWeakLThreeAndContinuousTime.exponential_series_critical_exponent}\\
+\hline
+\end{longtable}
+
+The formal version of Theorem~\ref{thm:sublevel} is stated for the set
+$\{\theta\in(-\pi,\pi]:|1-\sum_ka_ke^{ik\theta}|\le\ep\}$ with hypotheses $a_k\ge0$,
+$\sum_ka_k=1$ and $a_0=0$; the bound \eqref{eq:sublevel} is proved for $0<\ep<2$, the linear bound for
+all $\ep>0$, and the power bound for $\alpha\in[0,1]$, $\ep>0$. In the formal proof of the
+counterexample the stage estimate $|P_m(t_r)|\le(2\sigma+2\mu^2/v)t_r^2$ is used, which is weaker
+than the one in Lemma~\ref{lem:stage} and leads to the same condition on $K$.
+
+\bibliographystyle{amsplain}
+\bibliography{renewal_refs}
+
+\end{document}
