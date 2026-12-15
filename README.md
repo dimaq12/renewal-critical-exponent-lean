@@ -30,9 +30,9 @@ $d\ge0$, $\nu\ne0$.
 | weak $L^3$ bound | `RenewalWeakLThreeAndContinuousTime.exists_volume_lt_norm_le` |
 | an aperiodic $F$ with $\widetilde R \notin L^3$ | `RenewalCriticalExponentThree.exists_aperiodic_not_memLp_three` |
 | weak $L^3$ and not $L^3$ (combined statement) | `RenewalWeakLThreeAndContinuousTime.weakLThree_and_not_memLp_three` |
-| $|E_\varepsilon| \le 8\arctan(\varepsilon/(2-\varepsilon))$, $0 < \varepsilon < 2$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_arctan` |
-| $|E_\varepsilon| \le 8\varepsilon^\alpha$, $\alpha \in [0,1]$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_rpow` |
-| $F(z) = z$: $|E_\varepsilon| \ge 2\varepsilon$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_exp_ge_two_eps` |
+| $\lvert E_\varepsilon\rvert \le 8\arctan(\varepsilon/(2-\varepsilon))$, $0 < \varepsilon < 2$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_arctan` |
+| $\lvert E_\varepsilon\rvert \le 8\varepsilon^\alpha$, $\alpha \in [0,1]$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_le_eight_rpow` |
+| $F(z) = z$: $\lvert E_\varepsilon\rvert \ge 2\varepsilon$ | `RenewalSublevelEndpointAndAperiodicity.volume_norm_one_sub_exp_ge_two_eps` |
 | no uniform bound $C\varepsilon^\alpha$ with $\alpha > 1$ | `RenewalSublevelEndpointAndAperiodicity.not_forall_volume_le_rpow_of_one_lt` |
 | aperiodicity and common periods | `RenewalSublevelEndpointAndAperiodicity.aperiodic_iff_no_common_period` |
 | $\operatorname{Re}(1-F)^{-1} \ge 1/2$ | `HerglotzCalderonRenewal.half_le_re_inv_one_sub` |

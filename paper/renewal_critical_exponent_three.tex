@@ -94,8 +94,9 @@ $\sum_k|b_k-b_{k+1}|<\infty$ of the Taylor series of $(1-z)(1-F(z))^{-1}$. De Br
 property, and Kingman \cite{Kingman1972} posed the corresponding question for all aperiodic
 $F\in\Ap$ (see \cite[Section~1]{GomilkoTomilov2021ErdosKingman} for the precise history). Ibragimov
 \cite{Ibragimov1975} answered it in the negative by constructing an aperiodic $F$ for which
-$(1-z)/(1-F(z))$ is unbounded in $\D$. Related constructions for quasi-exponential series go back to
-Littlewood \cite{Littlewood1962}, Croft \cite{Croft1962} and Hawkes \cite{Hawkes1977}; see also
+$(1-z)/(1-F(z))$ is unbounded in $\D$. Integrability of the reciprocals of quasi-exponential series was studied by
+Littlewood \cite{Littlewood1962}; related constructions are due to Croft \cite{Croft1962} and Hawkes
+\cite{Hawkes1977}; see also
 \cite{Stone1965,Kingman1964}.
 
 Gomilko and Tomilov \cite{GomilkoTomilov2021ErdosKingman} gave much stronger counterexamples and
@@ -245,7 +246,7 @@ Theorem~\ref{thm:exp} have been formalised in the Lean~4 theorem prover (version
 names are collected in Appendix~\ref{app:lean}. The sources are available in the repository
 \url{https://github.com/dimaq12/renewal-critical-exponent-lean}, which contains the modules used
 here, and in the companion library \url{https://github.com/dimaq12/operator-theory-lean}
-(DOI \href{https://doi.org/10.5281/zenodo.25173375}{10.5281/zenodo.25173375}), of which they are a
+(DOI \href{https://doi.org/10.5281/zenodo.24958342}{10.5281/zenodo.24958342}), of which they are a
 part. The formal statements use the function $\tR$
 on $(-\pi,\pi]$ with Lebesgue measure and aperiodicity in the form ``$F(z)=1$, $|z|\le1$, implies
 $z=1$''; the positive parts of Theorem~\ref{thm:main} are formalised for $a_0\in[0,1)$, not only for
@@ -789,7 +790,8 @@ $2.5339$, $2.5227$, $2.5220$, in agreement with the limit.
 \end{proof}
 
 Optimising $a$ and $s$ numerically within the family $F_w$ raises the lower bound only to about
-$2.534$ (at $a\approx1.247$, $s\approx3.235$); we have not tried to estimate $\kappa_{\rm unif}$ from
+$2.534$ (at $a\approx1.247$, $s\approx3.235$); with two or three additional monomials
+$w_jz^{\lfloor a_j/w\rfloor}$ the same argument gives, numerically, values up to about $2.61$. We have not tried to estimate $\kappa_{\rm unif}$ from
 above by other means than Theorem~\ref{thm:sublevel}.
 
 \section{Exponential series with a drift}\label{sec:exp}
